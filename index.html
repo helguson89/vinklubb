@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinklubb — Blindsmaking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --burgundy:    #6B1A2B;
+      --burgundy-dk: #4A1020;
+      --burgundy-lt: #8C2A3E;
+      --gold:        #C9A84C;
+      --gold-lt:     #E8C97A;
+      --cream:       #F5EFE6;
+      --cream-dk:    #E8DDD0;
+      --text:        #2A0D14;
+      --muted:       #9E7A84;
+      --green:       #2E7D52;
+      --green-lt:    #D4EDDA;
+      --red-err:     #C0392B;
+      --red-lt:      #FADBD8;
+      --surface:     rgba(255,255,255,0.07);
+      --radius:      16px;
+      --radius-sm:   10px;
+      --transition:  0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--burgundy-dk);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Background texture ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(201,168,76,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, rgba(107,26,43,0.6) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── App container ─── */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    /* ─── Sections ─── */
+    .section {
+      display: none;
+      animation: fadeSlideIn var(--transition) both;
+      padding: 24px 20px;
+    }
+    .section.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Progress bar ─── */
+    #progress-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--burgundy-dk);
+      padding: 12px 20px 10px;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      display: none;
+    }
+    #progress-bar.visible { display: block; }
+    .progress-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .progress-track {
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      border-radius: 99px;
+      transition: width var(--transition);
+    }
+
+    /* ─── Typography ─── */
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      line-height: 1.15;
+      color: var(--gold-lt);
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 6vw, 2rem);
+      line-height: 1.2;
+      color: var(--gold-lt);
+      margin-bottom: 10px;
+    }
+    h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--cream-dk);
+      margin-bottom: 12px;
+    }
+    .label {
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* ─── Welcome screen ─── */
+    .welcome-hero {
+      text-align: center;
+      padding: 48px 0 32px;
+    }
+    .wine-glass-icon {
+      font-size: 72px;
+      display: block;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 4px 24px rgba(201,168,76,0.4));
+    }
+    .tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+    .evening-meta {
+      background: var(--surface);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+    .evening-meta .meta-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--cream-dk);
+    }
+    .evening-meta .meta-row:last-child { margin-bottom: 0; }
+    .evening-meta .meta-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    /* ─── Round intro cards ─── */
+    .round-intro {
+      background: linear-gradient(135deg, var(--burgundy-lt), var(--burgundy-dk));
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+    }
+    .round-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.35);
+      border-radius: 99px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    /* ─── Wine note form ─── */
+    .wine-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .wine-letter {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--burgundy-dk);
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+    }
+    .wine-title h2 { margin-bottom: 2px; font-size: 1.5rem; }
+    .wine-title span { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.05em; }
+
+    .form-group { margin-bottom: 22px; }
+
+    textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+      resize: vertical;
+      min-height: 90px;
+      transition: border-color 0.2s, background 0.2s;
+      line-height: 1.55;
+    }
+    textarea::placeholder { color: rgba(245,239,230,0.3); }
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: rgba(255,255,255,0.09);
+    }
+
+    /* ─── Score slider ─── */
+    .score-section { margin-bottom: 24px; }
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .score-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold-lt);
+      font-weight: 700;
+      line-height: 1;
+    }
+    .score-max { font-size: 0.8rem; color: var(--muted); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      box-shadow: 0 2px 12px rgba(201,168,76,0.5);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.2); }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      border: none;
+      cursor: pointer;
+    }
+    .score-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 0 2px;
+    }
+    .score-ticks span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ─── Guess page ─── */
+    .guess-card {
+      background: var(--surface);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .guess-card h3 { margin-bottom: 14px; font-size: 1rem; }
+
+    .radio-group {
+      display: flex;
+      gap: 10px;
+    }
+    .radio-option {
+      flex: 1;
+      position: relative;
+    }
+    .radio-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .radio-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--cream-dk);
+      transition: all 0.2s;
+      text-align: center;
+      min-height: 54px;
+    }
+    .radio-option input:checked + label {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.15);
+      color: var(--gold-lt);
+    }
+
+    /* ─── Ranking dropdowns ─── */
+    .rank-group { display: flex; flex-direction: column; gap: 10px; }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+    .rank-label {
+      flex: 1;
+      font-size: 0.95rem;
+      color: var(--cream-dk);
+    }
+    select {
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      cursor: pointer;
+      outline: none;
+      min-width: 110px;
+    }
+    select:focus { border-color: var(--gold); }
+    select option { background: var(--burgundy-dk); }
+
+    /* ─── Fasit / reveal ─── */
+    .fasit-wine {
+      background: var(--surface);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .fasit-wine-header {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .fasit-letter {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--burgundy-dk);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .fasit-wine-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--cream); line-height: 1.3; margin-bottom: 4px; }
+    .fasit-wine-sub { font-size: 0.8rem; color: var(--muted); }
+    .fasit-price {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .fasit-notes {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fasit-note-box {
+      background: rgba(0,0,0,0.15);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .fasit-note-box .note-type {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .fasit-note-box .note-text {
+      font-size: 0.85rem;
+      color: var(--cream-dk);
+      line-height: 1.45;
+      font-style: italic;
+    }
+    .fasit-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .fasit-score-row .score-label { font-size: 0.85rem; color: var(--muted); }
+    .fasit-score-display {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--gold-lt);
+      font-weight: 700;
+    }
+
+    .guess-result {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .guess-result.correct {
+      background: var(--green-lt);
+      color: var(--green);
+    }
+    .guess-result.incorrect {
+      background: var(--red-lt);
+      color: var(--red-err);
+    }
+    .guess-result .icon { font-size: 1rem; }
+
+    .rank-result {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .rank-result.correct { background: var(--green-lt); color: var(--green); }
+    .rank-result.incorrect { background: var(--red-lt); color: var(--red-err); }
+
+    /* ─── Section separator ─── */
+    .section-sep {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 20px;
+    }
+    .section-sep::before, .section-sep::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(201,168,76,0.2);
+    }
+    .section-sep span {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 18px 24px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+      min-height: 58px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      color: var(--burgundy-dk);
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.35); }
+    .btn-primary:active { transform: translateY(0); filter: brightness(0.96); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--cream-dk);
+      border: 1.5px solid rgba(255,255,255,0.2);
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold-lt); }
+
+    .btn-reveal {
+      background: linear-gradient(135deg, var(--burgundy-lt), var(--burgundy));
+      color: var(--gold-lt);
+      border: 1.5px solid rgba(201,168,76,0.4);
+      margin-top: 8px;
+    }
+    .btn-reveal:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,26,43,0.5); }
+
+    .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+
+    /* ─── Summary scores ─── */
+    .summary-header {
+      text-align: center;
+      padding: 24px 0 8px;
+    }
+    .summary-header .wine-glass-icon { font-size: 48px; margin-bottom: 12px; }
+
+    .round-summary {
+      background: var(--surface);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .round-summary h3 {
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .final-ranking {
+      background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.04));
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .final-ranking h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--gold-lt);
+      margin-bottom: 14px;
+    }
+    .podium-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .podium-row:last-child { border-bottom: none; }
+    .podium-place {
+      font-size: 1.4rem;
+      width: 32px;
+      text-align: center;
+    }
+    .podium-info { flex: 1; }
+    .podium-wine { font-size: 0.95rem; color: var(--cream); font-weight: 500; }
+    .podium-score { font-size: 0.8rem; color: var(--muted); }
+
+    /* ─── Misc ─── */
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.07);
+      margin: 20px 0;
+    }
+
+    .info-box {
+      background: rgba(201,168,76,0.08);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+    .info-box p { margin: 0; font-size: 0.88rem; color: var(--cream-dk); }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 99px; }
+  </style>
+</head>
+<body>
+<div id="progress-bar">
+  <div class="progress-label" id="progress-label">Introduksjon</div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- 0: Welcome -->
+  <div class="section active" id="sec-welcome">
+    <div class="welcome-hero">
+      <span class="wine-glass-icon">🍷</span>
+      <h1>Blindsmaking</h1>
+      <p class="tagline">En kveld med vin, nysgjerrighet og gode diskusjoner</p>
+    </div>
+    <div class="evening-meta">
+      <div class="meta-row"><span class="meta-icon">📅</span><span>Tirsdag kveld — din private vinklubb</span></div>
+      <div class="meta-row"><span class="meta-icon">🍾</span><span><strong>Runde 1:</strong> Chardonnay — 2 viner (A og B)</span></div>
+      <div class="meta-row"><span class="meta-icon">🍇</span><span><strong>Runde 2:</strong> Pinot Noir — 3 viner (A, B og C)</span></div>
+      <div class="meta-row"><span class="meta-icon">📝</span><span>Skriv notater, gjett opprinnelse — se fasiten til slutt</span></div>
+    </div>
+    <p style="font-size:0.88rem; color:var(--muted); text-align:center; margin-bottom:28px;">Notatene dine lagres automatisk på enheten</p>
+    <button class="btn btn-primary" onclick="goTo('sec-round1-intro')">
+      Start kvelden →
+    </button>
+  </div>
+
+  <!-- 1: Round 1 intro -->
+  <div class="section" id="sec-round1-intro">
+    <div class="round-badge">🍾 Runde 1 av 2</div>
+    <h2>Chardonnay</h2>
+    <div class="round-intro">
+      <p>I denne runden smaker du to Chardonnay-viner blindt. Chardonnay er en av verdens mest plantede hvitdruer og uttrykker seg svært ulikt avhengig av klimaet den dyrkes i.</p>
+      <p><strong style="color:var(--gold-lt)">Gammel verden</strong> (Frankrike, Italia, Spania) gir typisk mineralitet, syrlighet og subtil frukt. <strong style="color:var(--gold-lt)">Ny verden</strong> (California, New Zealand, Sør-Afrika) gir gjerne fyldigere, mer fruktdrevet stil med mer eik og vanilje.</p>
+    </div>
+    <div class="info-box">
+      <p>Du vil smake <strong>Vin A</strong> og <strong>Vin B</strong>. Skriv notater for hver vin, og gjett til slutt hvilken som er fra gammel og ny verden.</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-wine-1a')">Start med Vin A →</button>
+    </div>
+  </div>
+
+  <!-- 2: Wine 1A -->
+  <div class="section" id="sec-wine-1a">
+    <div class="wine-header">
+      <div class="wine-letter">A</div>
+      <div class="wine-title">
+        <h2>Vin A</h2>
+        <span>Chardonnay — Runde 1</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="1a-nose">👃 Duft / Nese</label>
+      <textarea id="1a-nose" placeholder="Sitrus, grønt eple, eik, smør, mineralitet…" oninput="save('1a-nose',this.value)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="label" for="1a-taste">👅 Smak / Gane</label>
+      <textarea id="1a-taste" placeholder="Syre, sødme, bitterhet, lengde, tekstur…" oninput="save('1a-taste',this.value)"></textarea>
+    </div>
+    <div class="score-section">
+      <div class="score-header">
+        <label class="label" style="margin:0">⭐ Poengsum</label>
+        <div>
+          <span class="score-value" id="1a-score-val">7</span>
+          <span class="score-max"> / 10</span>
+        </div>
+      </div>
+      <input type="range" id="1a-score" min="1" max="10" value="7"
+        oninput="document.getElementById('1a-score-val').textContent=this.value; save('1a-score',this.value)" />
+      <div class="score-ticks">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-wine-1b')">Neste: Vin B →</button>
+    </div>
+  </div>
+
+  <!-- 3: Wine 1B -->
+  <div class="section" id="sec-wine-1b">
+    <div class="wine-header">
+      <div class="wine-letter">B</div>
+      <div class="wine-title">
+        <h2>Vin B</h2>
+        <span>Chardonnay — Runde 1</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="1b-nose">👃 Duft / Nese</label>
+      <textarea id="1b-nose" placeholder="Sitrus, grønt eple, eik, smør, mineralitet…" oninput="save('1b-nose',this.value)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="label" for="1b-taste">👅 Smak / Gane</label>
+      <textarea id="1b-taste" placeholder="Syre, sødme, bitterhet, lengde, tekstur…" oninput="save('1b-taste',this.value)"></textarea>
+    </div>
+    <div class="score-section">
+      <div class="score-header">
+        <label class="label" style="margin:0">⭐ Poengsum</label>
+        <div>
+          <span class="score-value" id="1b-score-val">7</span>
+          <span class="score-max"> / 10</span>
+        </div>
+      </div>
+      <input type="range" id="1b-score" min="1" max="10" value="7"
+        oninput="document.getElementById('1b-score-val').textContent=this.value; save('1b-score',this.value)" />
+      <div class="score-ticks">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-guess-chardonnay')">Gjett opprinnelse →</button>
+    </div>
+  </div>
+
+  <!-- 4: Chardonnay guesses -->
+  <div class="section" id="sec-guess-chardonnay">
+    <h2>🌍 Gjett opprinnelse</h2>
+    <p>Basert på dine notater — hvilken vin tror du er fra gammel verden og hvilken er fra ny verden?</p>
+    <div class="info-box">
+      <p><strong>Gammel verden:</strong> Europa (Frankrike, Italia, Spania …)<br>
+      <strong>Ny verden:</strong> Sør-Afrika, USA, Australia, NZ …</p>
+    </div>
+
+    <div class="guess-card">
+      <h3>🍾 Vin A — Chardonnay</h3>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="guess-1a" id="guess-1a-old" value="gammel"
+            onchange="save('guess-1a',this.value)" />
+          <label for="guess-1a-old">🏛️ Gammel verden</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="guess-1a" id="guess-1a-new" value="ny"
+            onchange="save('guess-1a',this.value)" />
+          <label for="guess-1a-new">🌏 Ny verden</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="guess-card">
+      <h3>🍾 Vin B — Chardonnay</h3>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="guess-1b" id="guess-1b-old" value="gammel"
+            onchange="save('guess-1b',this.value)" />
+          <label for="guess-1b-old">🏛️ Gammel verden</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="guess-1b" id="guess-1b-new" value="ny"
+            onchange="save('guess-1b',this.value)" />
+          <label for="guess-1b-new">🌏 Ny verden</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-round2-intro')">Videre til Runde 2 →</button>
+    </div>
+  </div>
+
+  <!-- 5: Round 2 intro -->
+  <div class="section" id="sec-round2-intro">
+    <div class="round-badge">🍇 Runde 2 av 2</div>
+    <h2>Pinot Noir</h2>
+    <div class="round-intro">
+      <p>Nå går vi over til Pinot Noir — en av verdens mest spennende og krevende druer. Tynn skall, men dyp smak. Meget terroir-sensitiv.</p>
+      <p><strong style="color:var(--gold-lt)">Burgundisk stil</strong> (Frankrike): jordslig, eleganse, rød frukt, mineralitet. <strong style="color:var(--gold-lt)">Ny verden</strong>: ofte mer fruktig, fyldigere kropp, mykere tanniner.</p>
+    </div>
+    <div class="info-box">
+      <p>Du smaker tre viner: <strong>A, B og C</strong>. Én er fra gammel verden, to er fra ny verden. Skriv notater, gjett opprinnelse — og ranger dem til slutt.</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-wine-2a')">Start med Vin A →</button>
+    </div>
+  </div>
+
+  <!-- 6: Wine 2A -->
+  <div class="section" id="sec-wine-2a">
+    <div class="wine-header">
+      <div class="wine-letter">A</div>
+      <div class="wine-title">
+        <h2>Vin A</h2>
+        <span>Pinot Noir — Runde 2</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="2a-nose">👃 Duft / Nese</label>
+      <textarea id="2a-nose" placeholder="Kirsebær, vilt, jord, vanilje, røde bær…" oninput="save('2a-nose',this.value)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="label" for="2a-taste">👅 Smak / Gane</label>
+      <textarea id="2a-taste" placeholder="Syre, tanniner, friskhet, lengde, finish…" oninput="save('2a-taste',this.value)"></textarea>
+    </div>
+    <div class="score-section">
+      <div class="score-header">
+        <label class="label" style="margin:0">⭐ Poengsum</label>
+        <div>
+          <span class="score-value" id="2a-score-val">7</span>
+          <span class="score-max"> / 10</span>
+        </div>
+      </div>
+      <input type="range" id="2a-score" min="1" max="10" value="7"
+        oninput="document.getElementById('2a-score-val').textContent=this.value; save('2a-score',this.value)" />
+      <div class="score-ticks">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-wine-2b')">Neste: Vin B →</button>
+    </div>
+  </div>
+
+  <!-- 7: Wine 2B -->
+  <div class="section" id="sec-wine-2b">
+    <div class="wine-header">
+      <div class="wine-letter">B</div>
+      <div class="wine-title">
+        <h2>Vin B</h2>
+        <span>Pinot Noir — Runde 2</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="2b-nose">👃 Duft / Nese</label>
+      <textarea id="2b-nose" placeholder="Kirsebær, vilt, jord, vanilje, røde bær…" oninput="save('2b-nose',this.value)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="label" for="2b-taste">👅 Smak / Gane</label>
+      <textarea id="2b-taste" placeholder="Syre, tanniner, friskhet, lengde, finish…" oninput="save('2b-taste',this.value)"></textarea>
+    </div>
+    <div class="score-section">
+      <div class="score-header">
+        <label class="label" style="margin:0">⭐ Poengsum</label>
+        <div>
+          <span class="score-value" id="2b-score-val">7</span>
+          <span class="score-max"> / 10</span>
+        </div>
+      </div>
+      <input type="range" id="2b-score" min="1" max="10" value="7"
+        oninput="document.getElementById('2b-score-val').textContent=this.value; save('2b-score',this.value)" />
+      <div class="score-ticks">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-wine-2c')">Neste: Vin C →</button>
+    </div>
+  </div>
+
+  <!-- 8: Wine 2C -->
+  <div class="section" id="sec-wine-2c">
+    <div class="wine-header">
+      <div class="wine-letter">C</div>
+      <div class="wine-title">
+        <h2>Vin C</h2>
+        <span>Pinot Noir — Runde 2</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="2c-nose">👃 Duft / Nese</label>
+      <textarea id="2c-nose" placeholder="Kirsebær, vilt, jord, vanilje, røde bær…" oninput="save('2c-nose',this.value)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="label" for="2c-taste">👅 Smak / Gane</label>
+      <textarea id="2c-taste" placeholder="Syre, tanniner, friskhet, lengde, finish…" oninput="save('2c-taste',this.value)"></textarea>
+    </div>
+    <div class="score-section">
+      <div class="score-header">
+        <label class="label" style="margin:0">⭐ Poengsum</label>
+        <div>
+          <span class="score-value" id="2c-score-val">7</span>
+          <span class="score-max"> / 10</span>
+        </div>
+      </div>
+      <input type="range" id="2c-score" min="1" max="10" value="7"
+        oninput="document.getElementById('2c-score-val').textContent=this.value; save('2c-score',this.value)" />
+      <div class="score-ticks">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goTo('sec-guess-pinot')">Gjett og ranger →</button>
+    </div>
+  </div>
+
+  <!-- 9: Pinot Noir guesses + ranking -->
+  <div class="section" id="sec-guess-pinot">
+    <h2>🌍 Gjett opprinnelse</h2>
+    <p>Én av de tre Pinot Noir-vinene er fra gammel verden. Hvilken tror du det er?</p>
+
+    <div class="guess-card">
+      <h3>🍷 Vin A — Pinot Noir</h3>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="guess-2a" id="guess-2a-old" value="gammel"
+            onchange="save('guess-2a',this.value)" />
+          <label for="guess-2a-old">🏛️ Gammel verden</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="guess-2a" id="guess-2a-new" value="ny"
+            onchange="save('guess-2a',this.value)" />
+          <label for="guess-2a-new">🌏 Ny verden</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="guess-card">
+      <h3>🍷 Vin B — Pinot Noir</h3>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="guess-2b" id="guess-2b-old" value="gammel"
+            onchange="save('guess-2b',this.value)" />
+          <label for="guess-2b-old">🏛️ Gammel verden</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="guess-2b" id="guess-2b-new" value="ny"
+            onchange="save('guess-2b',this.value)" />
+          <label for="guess-2b-new">🌏 Ny verden</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="guess-card">
+      <h3>🍷 Vin C — Pinot Noir</h3>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="guess-2c" id="guess-2c-old" value="gammel"
+            onchange="save('guess-2c',this.value)" />
+          <label for="guess-2c-old">🏛️ Gammel verden</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="guess-2c" id="guess-2c-new" value="ny"
+            onchange="save('guess-2c',this.value)" />
+          <label for="guess-2c-new">🌏 Ny verden</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-sep"><span>Rangering</span></div>
+
+    <p>Ranger de tre Pinot Noir-vinene etter smak:</p>
+    <div class="rank-group">
+      <div class="rank-row">
+        <span class="rank-label">🥇 1. plass</span>
+        <select id="rank-1" onchange="save('rank-1',this.value)">
+          <option value="">Velg vin…</option>
+          <option value="A">Vin A</option>
+          <option value="B">Vin B</option>
+          <option value="C">Vin C</option>
+        </select>
+      </div>
+      <div class="rank-row">
+        <span class="rank-label">🥈 2. plass</span>
+        <select id="rank-2" onchange="save('rank-2',this.value)">
+          <option value="">Velg vin…</option>
+          <option value="A">Vin A</option>
+          <option value="B">Vin B</option>
+          <option value="C">Vin C</option>
+        </select>
+      </div>
+      <div class="rank-row">
+        <span class="rank-label">🥉 3. plass</span>
+        <select id="rank-3" onchange="save('rank-3',this.value)">
+          <option value="">Velg vin…</option>
+          <option value="A">Vin A</option>
+          <option value="B">Vin B</option>
+          <option value="C">Vin C</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-reveal" onclick="goTo('sec-fasit')">🔍 Vis fasit</button>
+    </div>
+  </div>
+
+  <!-- 10: Fasit -->
+  <div class="section" id="sec-fasit">
+    <div class="summary-header">
+      <span class="wine-glass-icon">🏆</span>
+      <h2>Fasit & Resultater</h2>
+      <p>Her er svarene — og hvordan du klarte deg!</p>
+    </div>
+
+    <div class="section-sep"><span>🍾 Runde 1 — Chardonnay</span></div>
+
+    <!-- Fasit 1A -->
+    <div class="fasit-wine" id="fasit-1a">
+      <div class="fasit-wine-header">
+        <div class="fasit-letter">A</div>
+        <div>
+          <div class="fasit-wine-name">La Chablisienne Chablis<br>Cuvée La Sereine</div>
+          <div class="fasit-wine-sub">🇫🇷 Frankrike, Burgund</div>
+        </div>
+      </div>
+      <div class="chip">🏛️ Gammel verden</div>
+      <div class="fasit-price">kr 234,90</div>
+      <div class="fasit-notes">
+        <div class="fasit-note-box">
+          <div class="note-type">👃 Duft</div>
+          <div class="note-text" id="fasit-1a-nose">—</div>
+        </div>
+        <div class="fasit-note-box">
+          <div class="note-type">👅 Smak</div>
+          <div class="note-text" id="fasit-1a-taste">—</div>
+        </div>
+      </div>
+      <div class="fasit-score-row">
+        <span class="score-label">Din poengsum</span>
+        <span class="fasit-score-display" id="fasit-1a-score">—</span>
+      </div>
+      <div id="fasit-1a-guess"></div>
+    </div>
+
+    <!-- Fasit 1B -->
+    <div class="fasit-wine" id="fasit-1b">
+      <div class="fasit-wine-header">
+        <div class="fasit-letter">B</div>
+        <div>
+          <div class="fasit-wine-name">De Wetshof Limestone Hill<br>Chardonnay 2024</div>
+          <div class="fasit-wine-sub">🇿🇦 Sør-Afrika</div>
+        </div>
+      </div>
+      <div class="chip">🌏 Ny verden</div>
+      <div class="fasit-price">kr 299,–</div>
+      <div class="fasit-notes">
+        <div class="fasit-note-box">
+          <div class="note-type">👃 Duft</div>
+          <div class="note-text" id="fasit-1b-nose">—</div>
+        </div>
+        <div class="fasit-note-box">
+          <div class="note-type">👅 Smak</div>
+          <div class="note-text" id="fasit-1b-taste">—</div>
+        </div>
+      </div>
+      <div class="fasit-score-row">
+        <span class="score-label">Din poengsum</span>
+        <span class="fasit-score-display" id="fasit-1b-score">—</span>
+      </div>
+      <div id="fasit-1b-guess"></div>
+    </div>
+
+    <div class="section-sep"><span>🍇 Runde 2 — Pinot Noir</span></div>
+
+    <!-- Fasit 2A -->
+    <div class="fasit-wine">
+      <div class="fasit-wine-header">
+        <div class="fasit-letter">A</div>
+        <div>
+          <div class="fasit-wine-name">Louis Latour Bourgogne<br>Pinot Noir 2023</div>
+          <div class="fasit-wine-sub">🇫🇷 Frankrike, Burgund</div>
+        </div>
+      </div>
+      <div class="chip">🏛️ Gammel verden</div>
+      <div class="fasit-price">kr 299,90</div>
+      <div class="fasit-notes">
+        <div class="fasit-note-box">
+          <div class="note-type">👃 Duft</div>
+          <div class="note-text" id="fasit-2a-nose">—</div>
+        </div>
+        <div class="fasit-note-box">
+          <div class="note-type">👅 Smak</div>
+          <div class="note-text" id="fasit-2a-taste">—</div>
+        </div>
+      </div>
+      <div class="fasit-score-row">
+        <span class="score-label">Din poengsum</span>
+        <span class="fasit-score-display" id="fasit-2a-score">—</span>
+      </div>
+      <div id="fasit-2a-guess"></div>
+    </div>
+
+    <!-- Fasit 2B -->
+    <div class="fasit-wine">
+      <div class="fasit-wine-header">
+        <div class="fasit-letter">B</div>
+        <div>
+          <div class="fasit-wine-name">Sanford Sta. Rita Hills<br>Pinot Noir</div>
+          <div class="fasit-wine-sub">🇺🇸 USA, California</div>
+        </div>
+      </div>
+      <div class="chip">🌏 Ny verden</div>
+      <div class="fasit-price">kr 339,90</div>
+      <div class="fasit-notes">
+        <div class="fasit-note-box">
+          <div class="note-type">👃 Duft</div>
+          <div class="note-text" id="fasit-2b-nose">—</div>
+        </div>
+        <div class="fasit-note-box">
+          <div class="note-type">👅 Smak</div>
+          <div class="note-text" id="fasit-2b-taste">—</div>
+        </div>
+      </div>
+      <div class="fasit-score-row">
+        <span class="score-label">Din poengsum</span>
+        <span class="fasit-score-display" id="fasit-2b-score">—</span>
+      </div>
+      <div id="fasit-2b-guess"></div>
+    </div>
+
+    <!-- Fasit 2C -->
+    <div class="fasit-wine">
+      <div class="fasit-wine-header">
+        <div class="fasit-letter">C</div>
+        <div>
+          <div class="fasit-wine-name">Spy Valley Pinot Noir 2022</div>
+          <div class="fasit-wine-sub">🇳🇿 New Zealand, Marlborough</div>
+        </div>
+      </div>
+      <div class="chip">🌏 Ny verden</div>
+      <div class="fasit-price">kr 250,–</div>
+      <div class="fasit-notes">
+        <div class="fasit-note-box">
+          <div class="note-type">👃 Duft</div>
+          <div class="note-text" id="fasit-2c-nose">—</div>
+        </div>
+        <div class="fasit-note-box">
+          <div class="note-type">👅 Smak</div>
+          <div class="note-text" id="fasit-2c-taste">—</div>
+        </div>
+      </div>
+      <div class="fasit-score-row">
+        <span class="score-label">Din poengsum</span>
+        <span class="fasit-score-display" id="fasit-2c-score">—</span>
+      </div>
+      <div id="fasit-2c-guess"></div>
+    </div>
+
+    <!-- Ranking result -->
+    <div class="section-sep"><span>Din rangering</span></div>
+    <div class="final-ranking">
+      <h3>🏆 Din rangering — Pinot Noir</h3>
+      <div id="fasit-ranking">
+        <p style="color:var(--muted); font-size:0.9rem;">Ingen rangering registrert</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="goTo('sec-welcome')">↩ Start på nytt</button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<script>
+  // ─── Data ───────────────────────────────────────────────────────────────
+  const STORAGE_KEY = 'vinklubb_2025';
+
+  const CORRECT = {
+    '1a': 'gammel',
+    '1b': 'ny',
+    '2a': 'gammel',
+    '2b': 'ny',
+    '2c': 'ny',
+  };
+
+  // Pinot Noir scores by wine letter — to determine correct ranking
+  // Correct ranking = user's own scores, but we'll show what the scores imply
+  // (no "correct" ranking — it's subjective; just show their ranking)
+
+  // Section order for progress
+  const SECTIONS = [
+    'sec-welcome',
+    'sec-round1-intro',
+    'sec-wine-1a',
+    'sec-wine-1b',
+    'sec-guess-chardonnay',
+    'sec-round2-intro',
+    'sec-wine-2a',
+    'sec-wine-2b',
+    'sec-wine-2c',
+    'sec-guess-pinot',
+    'sec-fasit',
+  ];
+
+  const SECTION_LABELS = {
+    'sec-welcome':          'Introduksjon',
+    'sec-round1-intro':     'Runde 1 — Chardonnay',
+    'sec-wine-1a':          'Vin 1A — Notater',
+    'sec-wine-1b':          'Vin 1B — Notater',
+    'sec-guess-chardonnay': 'Chardonnay — Gjett opprinnelse',
+    'sec-round2-intro':     'Runde 2 — Pinot Noir',
+    'sec-wine-2a':          'Vin 2A — Notater',
+    'sec-wine-2b':          'Vin 2B — Notater',
+    'sec-wine-2c':          'Vin 2C — Notater',
+    'sec-guess-pinot':      'Pinot Noir — Gjett & Ranger',
+    'sec-fasit':            'Fasit & Resultater',
+  };
+
+  let currentSection = 'sec-welcome';
+
+  // ─── localStorage ────────────────────────────────────────────────────────
+  function loadAll() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch { return {}; }
+  }
+  function saveAll(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+  function save(key, value) {
+    const data = loadAll();
+    data[key] = value;
+    saveAll(data);
+  }
+  function get(key, fallback = '') {
+    return loadAll()[key] ?? fallback;
+  }
+
+  // ─── Navigation ──────────────────────────────────────────────────────────
+  function goTo(sectionId) {
+    if (sectionId === 'sec-fasit') buildFasit();
+
+    document.getElementById(currentSection).classList.remove('active');
+    currentSection = sectionId;
+    const next = document.getElementById(sectionId);
+    next.classList.add('active');
+
+    updateProgress(sectionId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress(sectionId) {
+    const bar = document.getElementById('progress-bar');
+    const fill = document.getElementById('progress-fill');
+    const label = document.getElementById('progress-label');
+
+    if (sectionId === 'sec-welcome') {
+      bar.classList.remove('visible');
+      return;
+    }
+    bar.classList.add('visible');
+    const idx = SECTIONS.indexOf(sectionId);
+    const pct = ((idx) / (SECTIONS.length - 1)) * 100;
+    fill.style.width = pct + '%';
+    label.textContent = SECTION_LABELS[sectionId] || '';
+  }
+
+  // ─── Restore form values from localStorage ───────────────────────────────
+  function restoreForms() {
+    const fields = [
+      '1a-nose','1a-taste','1a-score',
+      '1b-nose','1b-taste','1b-score',
+      '2a-nose','2a-taste','2a-score',
+      '2b-nose','2b-taste','2b-score',
+      '2c-nose','2c-taste','2c-score',
+      'guess-1a','guess-1b',
+      'guess-2a','guess-2b','guess-2c',
+      'rank-1','rank-2','rank-3',
+    ];
+
+    fields.forEach(key => {
+      const val = get(key);
+      if (!val) return;
+      const el = document.getElementById(key);
+      if (!el) return;
+
+      if (el.type === 'range') {
+        el.value = val;
+        // Update display value
+        const displayId = key + '-val';
+        const display = document.getElementById(displayId);
+        if (display) display.textContent = val;
+      } else if (el.tagName === 'SELECT') {
+        el.value = val;
+      } else if (el.tagName === 'TEXTAREA') {
+        el.value = val;
+      }
+    });
+
+    // Restore radio buttons
+    ['guess-1a','guess-1b','guess-2a','guess-2b','guess-2c'].forEach(name => {
+      const val = get(name);
+      if (!val) return;
+      const radio = document.querySelector(`input[name="${name}"][value="${val}"]`);
+      if (radio) radio.checked = true;
+    });
+  }
+
+  // ─── Build fasit page ────────────────────────────────────────────────────
+  function buildFasit() {
+    // Fill in user notes
+    const noteFields = [
+      ['1a','1a'],['1b','1b'],
+      ['2a','2a'],['2b','2b'],['2c','2c']
+    ];
+    noteFields.forEach(([wineKey, fasitKey]) => {
+      const nose  = get(wineKey + '-nose')  || '<em style="color:var(--muted)">Ingen notat</em>';
+      const taste = get(wineKey + '-taste') || '<em style="color:var(--muted)">Ingen notat</em>';
+      const score = get(wineKey + '-score') || '—';
+      document.getElementById('fasit-' + fasitKey + '-nose').innerHTML  = nose;
+      document.getElementById('fasit-' + fasitKey + '-taste').innerHTML = taste;
+      document.getElementById('fasit-' + fasitKey + '-score').textContent = score !== '—' ? score + ' / 10' : '—';
+    });
+
+    // Guess results
+    const guessMap = {
+      '1a': { label: 'Vin A (Chardonnay)', correct: 'gammel', text: 'Gammel verden' },
+      '1b': { label: 'Vin B (Chardonnay)', correct: 'ny',     text: 'Ny verden' },
+      '2a': { label: 'Vin A (Pinot Noir)', correct: 'gammel', text: 'Gammel verden' },
+      '2b': { label: 'Vin B (Pinot Noir)', correct: 'ny',     text: 'Ny verden' },
+      '2c': { label: 'Vin C (Pinot Noir)', correct: 'ny',     text: 'Ny verden' },
+    };
+
+    Object.entries(guessMap).forEach(([key, info]) => {
+      const guessKey = 'guess-' + key.replace('2', '').length === 2 ? key : key;
+      // key is like '1a', so guess key is 'guess-1a'
+      const userGuess = get('guess-' + key);
+      const container = document.getElementById('fasit-' + key + '-guess');
+      if (!container) return;
+
+      if (!userGuess) {
+        container.innerHTML = `<div class="guess-result" style="background:rgba(255,255,255,0.05);color:var(--muted)">
+          <span class="icon">❔</span> Ingen gjetning registrert
+        </div>`;
+        return;
+      }
+
+      const isCorrect = userGuess === info.correct;
+      const guessLabel = userGuess === 'gammel' ? 'Gammel verden' : 'Ny verden';
+      container.innerHTML = `
+        <div class="guess-result ${isCorrect ? 'correct' : 'incorrect'}">
+          <span class="icon">${isCorrect ? '✅' : '❌'}</span>
+          Du gjettet: <strong>${guessLabel}</strong> — Fasit: <strong>${info.text}</strong>
+        </div>`;
+    });
+
+    // Ranking result
+    const r1 = get('rank-1');
+    const r2 = get('rank-2');
+    const r3 = get('rank-3');
+    const rankContainer = document.getElementById('fasit-ranking');
+
+    if (!r1 && !r2 && !r3) {
+      rankContainer.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Ingen rangering registrert</p>';
+    } else {
+      const wines = {
+        'A': { name: 'Louis Latour Bourgogne', sub: 'Frankrike, Burgund', score: get('2a-score') || '?' },
+        'B': { name: 'Sanford Sta. Rita Hills', sub: 'USA, California',  score: get('2b-score') || '?' },
+        'C': { name: 'Spy Valley 2022',         sub: 'New Zealand',      score: get('2c-score') || '?' },
+      };
+      const medals = ['🥇','🥈','🥉'];
+      const ranks  = [r1, r2, r3];
+      rankContainer.innerHTML = ranks.map((letter, i) => {
+        if (!letter) return '';
+        const wine = wines[letter] || { name: 'Vin ' + letter, sub: '', score: '?' };
+        return `<div class="podium-row">
+          <span class="podium-place">${medals[i]}</span>
+          <div class="podium-info">
+            <div class="podium-wine">Vin ${letter} — ${wine.name}</div>
+            <div class="podium-score">${wine.sub} · Poengsum: ${wine.score}/10</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    restoreForms();
+    updateProgress(currentSection);
+  });
+</script>
+</body>
+</html>
