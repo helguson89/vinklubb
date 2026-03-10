@@ -420,6 +420,27 @@
     }
     .fasit-wine-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--cream); line-height: 1.3; margin-bottom: 4px; }
     .fasit-wine-sub { font-size: 0.8rem; color: var(--muted); }
+    .fasit-wine-img {
+      width: 64px;
+      height: auto;
+      border-radius: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+      object-fit: contain;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .fasit-vmp-link {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 20px;
+      padding: 3px 12px;
+      margin: 8px 0 10px;
+      transition: background 0.2s;
+    }
+    .fasit-vmp-link:hover { background: rgba(201,168,76,0.15); }
     .fasit-price {
       font-size: 1.1rem;
       font-weight: 600;
@@ -1048,8 +1069,10 @@
           <div class="fasit-wine-name">La Chablisienne Chablis<br>Cuvée La Sereine</div>
           <div class="fasit-wine-sub">🇫🇷 Frankrike, Burgund</div>
         </div>
+        <img src="https://bilder.vinmonopolet.no/cache/3084001-1.jpg" class="fasit-wine-img" alt="La Chablisienne Chablis" onerror="this.style.display='none'" />
       </div>
       <div class="chip">🏛️ Gammel verden</div>
+      <a href="https://www.vinmonopolet.no/Land/Frankrike/Burgund/Chablis/La-Chablisienne-Chablis-Cuvee-La-Sereine/p/3084001" class="fasit-vmp-link" target="_blank" rel="noopener noreferrer">🛒 Se på Vinmonopolet →</a>
       <div class="fasit-price">kr 234,90</div>
       <div class="fasit-notes">
         <div class="fasit-note-box">
@@ -1076,8 +1099,10 @@
           <div class="fasit-wine-name">De Wetshof Limestone Hill<br>Chardonnay 2024</div>
           <div class="fasit-wine-sub">🇿🇦 Sør-Afrika</div>
         </div>
+        <img src="https://bilder.vinmonopolet.no/cache/9293601-1.jpg" class="fasit-wine-img" alt="De Wetshof Limestone Hill Chardonnay" onerror="this.style.display='none'" />
       </div>
       <div class="chip">🌏 Ny verden</div>
+      <a href="https://www.vinmonopolet.no/Land/Sør-Afrika/Breede-River-Valley/Robertson/De-Wetshof-Limestone-Hill-Chardonnay-2024/p/9293601" class="fasit-vmp-link" target="_blank" rel="noopener noreferrer">🛒 Se på Vinmonopolet →</a>
       <div class="fasit-price">kr 299,–</div>
       <div class="fasit-notes">
         <div class="fasit-note-box">
@@ -1103,12 +1128,14 @@
       <div class="fasit-wine-header">
         <div class="fasit-letter">A</div>
         <div>
-          <div class="fasit-wine-name">Louis Latour Bourgogne<br>Pinot Noir 2023</div>
-          <div class="fasit-wine-sub">🇫🇷 Frankrike, Burgund</div>
+          <div class="fasit-wine-name">Sanford Sta. Rita Hills<br>Pinot Noir</div>
+          <div class="fasit-wine-sub">🇺🇸 USA, California</div>
         </div>
+        <img src="https://bilder.vinmonopolet.no/cache/13469701-1.jpg" class="fasit-wine-img" alt="Sanford Sta. Rita Hills Pinot Noir" onerror="this.style.display='none'" />
       </div>
-      <div class="chip">🏛️ Gammel verden</div>
-      <div class="fasit-price">kr 299,90</div>
+      <div class="chip">🌏 Ny verden</div>
+      <a href="https://www.vinmonopolet.no/Land/USA/California/Sta-Rita-Hills/Sanford-Sta-Rita-Hills-Pinot-Noir/p/13469701" class="fasit-vmp-link" target="_blank" rel="noopener noreferrer">🛒 Se på Vinmonopolet →</a>
+      <div class="fasit-price">kr 339,90</div>
       <div class="fasit-notes">
         <div class="fasit-note-box">
           <div class="note-type">👃 Duft</div>
@@ -1131,12 +1158,14 @@
       <div class="fasit-wine-header">
         <div class="fasit-letter">B</div>
         <div>
-          <div class="fasit-wine-name">Sanford Sta. Rita Hills<br>Pinot Noir</div>
-          <div class="fasit-wine-sub">🇺🇸 USA, California</div>
+          <div class="fasit-wine-name">Louis Latour Bourgogne<br>Pinot Noir 2023</div>
+          <div class="fasit-wine-sub">🇫🇷 Frankrike, Burgund</div>
         </div>
+        <img src="https://bilder.vinmonopolet.no/cache/5541401-1.jpg" class="fasit-wine-img" alt="Louis Latour Bourgogne Pinot Noir" onerror="this.style.display='none'" />
       </div>
-      <div class="chip">🌏 Ny verden</div>
-      <div class="fasit-price">kr 339,90</div>
+      <div class="chip">🏛️ Gammel verden</div>
+      <a href="https://www.vinmonopolet.no/Land/Frankrike/Burgund/Bourgogne/Louis-Latour-Bourgogne-Pinot-Noir-2023/p/5541401" class="fasit-vmp-link" target="_blank" rel="noopener noreferrer">🛒 Se på Vinmonopolet →</a>
+      <div class="fasit-price">kr 299,90</div>
       <div class="fasit-notes">
         <div class="fasit-note-box">
           <div class="note-type">👃 Duft</div>
@@ -1164,6 +1193,7 @@
         </div>
       </div>
       <div class="chip">🌏 Ny verden</div>
+      <a href="https://www.vinmonopolet.no/search?q=spy+valley+pinot+noir" class="fasit-vmp-link" target="_blank" rel="noopener noreferrer">🛒 Se på Vinmonopolet →</a>
       <div class="fasit-price">kr 250,–</div>
       <div class="fasit-notes">
         <div class="fasit-note-box">

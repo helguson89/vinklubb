@@ -4,8 +4,8 @@ const STORAGE_KEY = 'vinklubb_2025';
 const CORRECT = {
   '1a': 'gammel',
   '1b': 'ny',
-  '2a': 'gammel',
-  '2b': 'ny',
+  '2a': 'ny',
+  '2b': 'gammel',
   '2c': 'ny',
 };
 
@@ -186,8 +186,8 @@ function buildFasit() {
     rankContainer.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Ingen rangering registrert</p>';
   } else {
     const wines = {
-      'A': { name: 'Louis Latour Bourgogne', sub: 'Frankrike, Burgund', score: get('2a-score') || '?' },
-      'B': { name: 'Sanford Sta. Rita Hills', sub: 'USA, California',  score: get('2b-score') || '?' },
+      'A': { name: 'Sanford Sta. Rita Hills', sub: 'USA, California',   score: get('2a-score') || '?' },
+      'B': { name: 'Louis Latour Bourgogne', sub: 'Frankrike, Burgund', score: get('2b-score') || '?' },
       'C': { name: 'Spy Valley 2022',         sub: 'New Zealand',      score: get('2c-score') || '?' },
     };
     const medals = ['🥇','🥈','🥉'];
