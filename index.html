@@ -150,11 +150,41 @@
       text-align: center;
       padding: 48px 0 32px;
     }
+    @keyframes glass-sway {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50%       { transform: rotate(4deg) scale(1.05); }
+    }
+    @keyframes glass-pop {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(1.35) rotate(-6deg); }
+      55%  { transform: scale(0.9) rotate(4deg); }
+      75%  { transform: scale(1.12) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes bubble-rise {
+      0%   { transform: translateY(0) scale(1); opacity: 0.9; }
+      100% { transform: translateY(-70px) scale(0.2); opacity: 0; }
+    }
     .wine-glass-icon {
       font-size: 72px;
       display: block;
       margin-bottom: 20px;
       filter: drop-shadow(0 4px 24px rgba(201,168,76,0.4));
+      cursor: pointer;
+      animation: glass-sway 3s ease-in-out infinite;
+      transform-origin: bottom center;
+      user-select: none;
+      position: relative;
+      display: inline-block;
+    }
+    .wine-glass-icon.popping {
+      animation: glass-pop 0.5s ease forwards;
+    }
+    .wine-bubble {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      animation: bubble-rise 0.8s ease-out forwards;
     }
     .tagline {
       font-family: 'Playfair Display', serif;
@@ -681,7 +711,7 @@
   <!-- 0: Welcome -->
   <div class="section active" id="sec-welcome">
     <div class="welcome-hero">
-      <span class="wine-glass-icon">🍷</span>
+      <span class="wine-glass-icon" id="wine-glass-hero" onclick="popWineGlass(this)">🍷</span>
       <h1>Blindsmaking</h1>
       <p class="tagline">En kveld med vin, nysgjerrighet og gode diskusjoner</p>
     </div>
@@ -1229,5 +1259,25 @@
 </div><!-- end #app -->
 
 <script src="app.js"></script>
+<script>
+function popWineGlass(el) {
+  el.classList.remove('popping');
+  void el.offsetWidth; // reflow for å restarte animasjon
+  el.classList.add('popping');
+  el.addEventListener('animationend', () => el.classList.remove('popping'), { once: true });
+
+  const bubbles = ['🍷','✨','💫','🫧'];
+  for (let i = 0; i < 6; i++) {
+    const b = document.createElement('span');
+    b.className = 'wine-bubble';
+    b.textContent = bubbles[Math.floor(Math.random() * bubbles.length)];
+    b.style.left = (20 + Math.random() * 60) + '%';
+    b.style.top = '-10px';
+    b.style.animationDelay = (Math.random() * 0.3) + 's';
+    el.appendChild(b);
+    b.addEventListener('animationend', () => b.remove());
+  }
+}
+</script>
 </body>
 </html>
