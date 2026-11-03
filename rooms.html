@@ -1,0 +1,619 @@
+<title>Romfordeling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ── Single-theme: deep wine cellar. Steps: names → rooms → draw → results ── */
+:root {
+  --bg:      #2A0912;
+  --bg2:     #3A1020;
+  --surface: rgba(255,255,255,.06);
+  --border:  rgba(201,168,76,.22);
+  --gold:    #C9A84C;
+  --gold-lt: #E8C97A;
+  --cream:   #F5EFE6;
+  --cream2:  #CDB99E;
+  --muted:   #9E7A84;
+  --accent:  #6B1A2B;
+  color-scheme: dark;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--cream);
+  overflow-x: hidden;
+  padding-left:  max(16px, env(safe-area-inset-left,  0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 8%,  rgba(201,168,76,.08),transparent),
+    radial-gradient(ellipse 70% 60% at 90% 95%, rgba(107,26,43,.5),transparent);
+  pointer-events:none;
+}
+
+#app {
+  position:relative;
+  max-width:460px;
+  margin:0 auto;
+  min-height:100vh;
+  padding-block:36px 88px;
+}
+
+/* Steps */
+.step{display:none}
+.step.active{display:block;animation:fadeUp .4s cubic-bezier(.4,0,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* Typography */
+h1 {
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(2rem,8vw,2.7rem);
+  line-height:1.15;color:var(--gold-lt);
+  text-wrap:balance;margin-bottom:10px;
+}
+h2 {
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(1.35rem,5vw,1.85rem);
+  line-height:1.2;color:var(--gold-lt);
+  text-wrap:balance;margin-bottom:8px;
+}
+p{font-size:.93rem;line-height:1.65;color:var(--cream2);margin-bottom:10px}
+
+.eyebrow {
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(201,168,76,.1);border:1px solid var(--border);border-radius:99px;
+  padding:4px 14px;font-size:.73rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:18px;
+}
+.lbl {
+  display:block;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:5px;
+}
+
+/* Inputs */
+input[type="text"] {
+  width:100%;background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.12);border-radius:10px;
+  padding:13px 15px;font-family:'Inter',sans-serif;font-size:.96rem;color:var(--cream);
+  transition:border-color .2s,background .2s;
+}
+input[type="text"]::placeholder{color:rgba(245,239,230,.28)}
+input[type="text"]:focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.09)}
+
+/* Name grid */
+.name-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.name-field{display:flex;flex-direction:column;gap:5px}
+.name-field:nth-child(5){grid-column:1/-1}
+.num-badge {
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(201,168,76,.15);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;color:var(--gold);
+}
+
+/* Buttons */
+.btn {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:16px 24px;border:none;border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:.96rem;font-weight:600;
+  cursor:pointer;letter-spacing:.03em;transition:all .2s;min-height:54px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:var(--bg)}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.3)}
+.btn-primary:active{transform:none;filter:brightness(.96)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none!important;filter:none!important;box-shadow:none!important}
+.btn-secondary{background:transparent;color:var(--cream2);border:1.5px solid rgba(255,255,255,.18)}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold-lt)}
+.btn-big {
+  background:linear-gradient(135deg,#7C2035,#4A1020);
+  color:var(--gold-lt);border:1.5px solid var(--border);font-size:1.05rem;padding:20px;
+}
+.btn-big:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-big:disabled{opacity:.4;cursor:not-allowed;transform:none!important;filter:none!important}
+.btn-group{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+
+/* Room cards (config step) */
+.room-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px}
+.room-header{display:flex;align-items:flex-start;gap:12px}
+.room-emoji{font-size:2rem;flex-shrink:0;padding-top:2px}
+.room-body{flex:1;min-width:0}
+.room-name-input {
+  width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:7px;padding:8px 12px;font-family:'Playfair Display',serif;
+  font-size:1rem;color:var(--cream);margin-bottom:10px;
+}
+.room-name-input:focus{outline:none;border-color:var(--gold)}
+.cap-row{display:flex;gap:6px}
+.cap-btn {
+  flex:1;padding:7px 4px;border:1.5px solid rgba(255,255,255,.12);border-radius:7px;
+  background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:.82rem;
+  cursor:pointer;transition:all .2s;text-align:center;
+}
+.cap-btn.active{border-color:var(--gold);background:rgba(201,168,76,.12);color:var(--gold-lt);font-weight:600}
+
+/* Draw step */
+.progress-dots{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .3s}
+.dot.done{background:var(--gold)}
+.dot.current{background:var(--gold-lt);transform:scale(1.6)}
+
+.draw-card {
+  background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:18px;
+  margin-bottom:22px;box-shadow:0 0 28px rgba(201,168,76,.1);
+}
+.draw-card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dc-emoji{font-size:1.9rem}
+.dc-name{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--cream)}
+.dc-cap{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+.beds-row{display:flex;gap:8px;flex-wrap:wrap}
+.bed-slot {
+  flex:1;min-width:80px;padding:9px 12px;
+  background:rgba(255,255,255,.05);border:1.5px dashed rgba(255,255,255,.15);
+  border-radius:8px;text-align:center;font-size:.85rem;color:var(--muted);
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+}
+.bed-slot.filled {
+  background:rgba(201,168,76,.12);border-style:solid;border-color:var(--gold);
+  color:var(--gold-lt);font-weight:600;font-family:'Playfair Display',serif;font-size:.95rem;
+}
+
+/* Slot machine */
+.slot-wrap{margin-bottom:20px;text-align:center}
+.slot-sub {
+  font-size:.75rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:10px;
+}
+.slot-window {
+  height:96px;overflow:hidden;border-radius:14px;
+  background:rgba(0,0,0,.35);border:2px solid var(--gold);
+  box-shadow:0 0 40px rgba(201,168,76,.12),inset 0 0 24px rgba(0,0,0,.4);
+  position:relative;
+}
+.slot-window::before,.slot-window::after {
+  content:'';position:absolute;left:0;right:0;height:36px;z-index:2;pointer-events:none;
+}
+.slot-window::before{top:0;background:linear-gradient(to bottom,var(--bg),transparent)}
+.slot-window::after {bottom:0;background:linear-gradient(to top,  var(--bg),transparent)}
+.slot-drum{/* transition set by JS */}
+.slot-item {
+  height:96px;display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:1.85rem;font-weight:700;color:var(--gold-lt);
+}
+
+/* Winner box */
+.winner-box {
+  display:none;text-align:center;padding:22px;
+  background:rgba(201,168,76,.1);border:2px solid var(--gold);border-radius:14px;
+  margin-bottom:20px;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;
+}
+.winner-box.show{display:block}
+@keyframes pop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.winner-name-big {
+  font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;
+  color:var(--gold-lt);line-height:1.1;margin-bottom:5px;
+}
+.winner-sub{font-size:.88rem;color:var(--muted)}
+
+/* Divider */
+.sep{display:flex;align-items:center;gap:12px;margin:24px 0 20px}
+.sep::before,.sep::after{content:'';flex:1;height:1px;background:rgba(201,168,76,.2)}
+.sep span{font-size:.73rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600}
+
+/* Error */
+.err {
+  display:none;background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.4);
+  border-radius:8px;padding:10px 14px;font-size:.85rem;color:#E8A29A;margin-bottom:14px;
+}
+.err.show{display:block}
+
+/* Result cards */
+.result-card {
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:20px;margin-bottom:14px;
+}
+.result-card:nth-child(1){animation:fadeUp .5s .1s both}
+.result-card:nth-child(2){animation:fadeUp .5s .2s both}
+.result-card:nth-child(3){animation:fadeUp .5s .3s both}
+.res-head {
+  display:flex;align-items:center;gap:12px;margin-bottom:14px;
+  padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.07);
+}
+.res-emoji{font-size:1.7rem}
+.res-name{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--cream)}
+.res-cap{font-size:.78rem;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip {
+  display:flex;align-items:center;gap:7px;
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.28);
+  border-radius:99px;padding:6px 14px;font-size:.9rem;color:var(--gold-lt);font-weight:500;
+}
+.chip-av {
+  width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;color:var(--bg);
+}
+
+/* Confetti */
+.conf{position:fixed;pointer-events:none;z-index:9999;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{
+  0%  {opacity:1;transform:translateY(0)   rotate(0deg)   scale(1)}
+  80% {opacity:1}
+  100%{opacity:0;transform:translateY(520px) rotate(720deg) scale(.5)}
+}
+
+.hero-icon{font-size:60px;display:block;text-align:center;margin-bottom:16px;filter:drop-shadow(0 4px 20px rgba(201,168,76,.35))}
+.cap-total{text-align:center;font-size:.87rem;color:var(--muted);margin-bottom:22px}
+.cap-total strong{color:var(--gold)}
+
+@media(prefers-reduced-motion:reduce){
+  .step.active,.result-card{animation:none}
+  .conf{animation-duration:.01s!important}
+}
+</style>
+
+<div id="app">
+
+  <!-- Step 1: Names -->
+  <div class="step active" id="step-names">
+    <span class="hero-icon">🏨</span>
+    <div class="eyebrow">🎲 Romfordeling</div>
+    <h1>Hvem er med på turen?</h1>
+    <p style="margin-bottom:24px">Skriv inn alle fem navn — så trekker vi hvem som bor med hvem.</p>
+    <div class="err" id="err-names">Alle fem navnene må fylles ut.</div>
+    <div class="name-grid" id="names-grid"></div>
+    <button class="btn btn-primary" onclick="toRooms()">Neste: Rommene →</button>
+  </div>
+
+  <!-- Step 2: Rooms config -->
+  <div class="step" id="step-rooms">
+    <div class="eyebrow">🏨 Rommene</div>
+    <h2>Sett opp rommene</h2>
+    <p style="margin-bottom:20px">Gi rommene navn og velg sengeplasser. Totalt skal bli 5.</p>
+    <div class="err" id="err-rooms">Totalt antall sengeplasser må være nøyaktig 5.</div>
+    <div id="rooms-list"></div>
+    <div class="cap-total" id="cap-total">Totalt: <strong>5</strong> / 5 sengeplasser</div>
+    <div class="btn-group">
+      <button class="btn btn-big" id="btn-start" onclick="startDraw()">🎲 Start trekningen!</button>
+      <button class="btn btn-secondary" onclick="showStep('step-names')">← Endre navn</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Draw -->
+  <div class="step" id="step-draw">
+    <div class="eyebrow" id="draw-eyebrow">Trekker rom 1 av 3</div>
+    <h2 id="draw-heading">Hvem bor i…?</h2>
+    <div class="progress-dots" id="draw-dots"></div>
+
+    <div class="draw-card">
+      <div class="draw-card-head">
+        <span id="dc-emoji" class="dc-emoji">🏨</span>
+        <div>
+          <div id="dc-name" class="dc-name">—</div>
+          <div id="dc-cap" class="dc-cap">—</div>
+        </div>
+      </div>
+      <div class="beds-row" id="beds-row"></div>
+    </div>
+
+    <div class="slot-wrap">
+      <div class="slot-sub" id="slot-sub">Trekker plass 1 av 1</div>
+      <div class="slot-window">
+        <div class="slot-drum" id="slot-drum"></div>
+      </div>
+    </div>
+
+    <div class="winner-box" id="winner-box">
+      <div class="winner-name-big" id="winner-name"></div>
+      <div class="winner-sub" id="winner-sub"></div>
+    </div>
+
+    <div class="btn-group" style="margin-top:16px">
+      <button class="btn btn-big" id="btn-spin" onclick="spin()">🎰 Trekk!</button>
+      <button class="btn btn-primary" id="btn-next-room" onclick="nextRoom()" style="display:none">Neste rom →</button>
+      <button class="btn btn-primary" id="btn-results" onclick="showResults()" style="display:none">🏆 Se romfordelingen!</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Results -->
+  <div class="step" id="step-result">
+    <span class="hero-icon">🏆</span>
+    <h2>Romfordelingen er klar!</h2>
+    <p style="margin-bottom:26px">Den offisielle fordelingen for denne turen. Ha det gøy på rommet!</p>
+    <div id="results-list"></div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="startOver()">↩ Start på nytt</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PLACEHOLDERS = ['Henrik','Sara','Ole','Kari','Lars'];
+
+const S = {
+  names:       ['','','','',''],
+  rooms: [
+    {id:'r1', name:'Kongesvitten', emoji:'👑', cap:1},
+    {id:'r2', name:'Fjordrommet',  emoji:'🌊', cap:2},
+    {id:'r3', name:'Skogsrommet',  emoji:'🌲', cap:2},
+  ],
+  shuffled:    [],
+  assignments: {},
+  roomIdx:     0,
+  spinning:    false,
+};
+
+// ─ Utils ────────────────────────────────────────────────────────────────────
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function showStep(id){
+  document.querySelectorAll('.step').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function confetti(cx,cy){
+  const cols=['#C9A84C','#E8C97A','#F5EFE6','#8C2A3E','#fff'];
+  for(let i=0;i<50;i++){
+    const el=document.createElement('div');
+    el.className='conf';
+    const w=5+Math.random()*7, h=w*(.4+Math.random()*.8);
+    el.style.cssText=`width:${w}px;height:${h}px;background:${cols[i%cols.length]};`+
+      `left:${cx+(Math.random()-.5)*340}px;top:${cy}px;`+
+      `animation-duration:${1.4+Math.random()*1.4}s;animation-delay:${Math.random()*.25}s`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// ─ Step 1: Names ─────────────────────────────────────────────────────────────
+function renderNames(){
+  const g=document.getElementById('names-grid');
+  g.innerHTML='';
+  S.names.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='name-field';
+    d.innerHTML=`<label class="lbl" for="n${i}" style="display:flex;align-items:center;gap:6px">
+      <span class="num-badge">${i+1}</span> Person ${i+1}</label>
+      <input type="text" id="n${i}" value="${esc(S.names[i])}" placeholder="${PLACEHOLDERS[i]}"
+        oninput="S.names[${i}]=this.value.trim()">`;
+    g.appendChild(d);
+  });
+}
+
+function toRooms(){
+  S.names=Array.from({length:5},(_,i)=>(document.getElementById('n'+i)?.value||'').trim());
+  const err=document.getElementById('err-names');
+  if(S.names.some(n=>!n)){err.classList.add('show');return}
+  err.classList.remove('show');
+  renderRooms();
+  showStep('step-rooms');
+}
+
+// ─ Step 2: Rooms ──────────────────────────────────────────────────────────────
+function renderRooms(){
+  const list=document.getElementById('rooms-list');
+  list.innerHTML='';
+  S.rooms.forEach((room,i)=>{
+    const d=document.createElement('div');
+    d.className='room-card';
+    d.innerHTML=`<div class="room-header">
+      <span class="room-emoji">${room.emoji}</span>
+      <div class="room-body">
+        <input type="text" class="room-name-input" id="rn${i}" value="${esc(room.name)}"
+          placeholder="Romnavn…" oninput="S.rooms[${i}].name=this.value">
+        <div class="lbl" style="margin-bottom:6px">Antall senger</div>
+        <div class="cap-row">
+          ${[1,2,3].map(n=>`<button class="cap-btn${room.cap===n?' active':''}"
+            onclick="setCap(${i},${n})">${n} seng${n>1?'er':''}</button>`).join('')}
+        </div>
+      </div></div>`;
+    list.appendChild(d);
+  });
+  updateCapTotal();
+}
+
+function setCap(i,cap){S.rooms[i].cap=cap;renderRooms()}
+
+function updateCapTotal(){
+  const tot=S.rooms.reduce((s,r)=>s+r.cap,0);
+  const ok=tot===5;
+  const disp=document.getElementById('cap-total');
+  const btn=document.getElementById('btn-start');
+  if(disp) disp.innerHTML=`Totalt: <strong style="color:${ok?'var(--gold)':tot>5?'#E8A29A':'var(--muted)'}">${tot}</strong> / 5 sengeplasser`;
+  if(btn) btn.disabled=!ok;
+}
+
+// ─ Step 3: Draw ───────────────────────────────────────────────────────────────
+function startDraw(){
+  const tot=S.rooms.reduce((s,r)=>s+r.cap,0);
+  if(tot!==5){document.getElementById('err-rooms').classList.add('show');return}
+  document.getElementById('err-rooms').classList.remove('show');
+  S.shuffled=[...S.names].sort(()=>Math.random()-.5);
+  S.assignments={};
+  S.rooms.forEach(r=>S.assignments[r.id]=[]);
+  S.roomIdx=0;
+  renderDrawRoom();
+  showStep('step-draw');
+}
+
+function renderDrawRoom(){
+  const room=S.rooms[S.roomIdx];
+  const filled=S.assignments[room.id].length;
+
+  document.getElementById('draw-eyebrow').textContent=`Trekker rom ${S.roomIdx+1} av ${S.rooms.length}`;
+  document.getElementById('draw-heading').textContent=`Hvem bor i ${room.name}?`;
+  document.getElementById('dc-emoji').textContent=room.emoji;
+  document.getElementById('dc-name').textContent=room.name;
+  document.getElementById('dc-cap').textContent=`${room.cap} sengeplass${room.cap>1?'er':''}`;
+
+  // Bed slots
+  const br=document.getElementById('beds-row');
+  br.innerHTML='';
+  for(let i=0;i<room.cap;i++){
+    const sl=document.createElement('div');
+    sl.className='bed-slot'+(i<filled?' filled':'');
+    sl.id='bs'+i;
+    sl.textContent=i<filled?S.assignments[room.id][i]:'???';
+    br.appendChild(sl);
+  }
+
+  // Progress dots
+  const dotsEl=document.getElementById('draw-dots');
+  dotsEl.innerHTML='';
+  S.rooms.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i<S.roomIdx?' done':i===S.roomIdx?' current':'');
+    dotsEl.appendChild(d);
+  });
+
+  document.getElementById('slot-sub').textContent=`Trekker plass ${filled+1} av ${room.cap}`;
+  document.getElementById('winner-box').classList.remove('show');
+
+  const spinBtn=document.getElementById('btn-spin');
+  spinBtn.style.display='';
+  spinBtn.disabled=false;
+  document.getElementById('btn-next-room').style.display='none';
+  document.getElementById('btn-results').style.display='none';
+
+  fillDrumIdle(getRemaining());
+}
+
+function getRemaining(){
+  const assigned=Object.values(S.assignments).flat();
+  return S.shuffled.filter(n=>!assigned.includes(n));
+}
+
+function fillDrumIdle(names){
+  const drum=document.getElementById('slot-drum');
+  drum.style.transition='none';
+  drum.style.transform='translateY(0)';
+  const items=[];
+  for(let i=0;i<8;i++) items.push(...names);
+  drum.innerHTML=items.map(n=>`<div class="slot-item">${esc(n)}</div>`).join('');
+}
+
+function spin(){
+  if(S.spinning) return;
+  S.spinning=true;
+
+  const room=S.rooms[S.roomIdx];
+  const remaining=getRemaining();
+  const winner=remaining[0]; // first of pre-shuffled remaining
+  const ITEM_H=96, REPEAT=14;
+
+  // Build drum: remaining × REPEAT, then winner at the very end
+  const items=[];
+  for(let i=0;i<REPEAT;i++) items.push(...remaining);
+  items.push(winner);
+
+  const drum=document.getElementById('slot-drum');
+  drum.style.transition='none';
+  drum.style.transform='translateY(0)';
+  drum.innerHTML=items.map(n=>`<div class="slot-item">${esc(n)}</div>`).join('');
+  void drum.offsetHeight; // reflow
+
+  document.getElementById('btn-spin').disabled=true;
+
+  const finalY=(items.length-1)*ITEM_H;
+  requestAnimationFrame(()=>{
+    drum.style.transition='transform 3.0s cubic-bezier(0.08,0.82,0.17,1.0)';
+    drum.style.transform=`translateY(-${finalY}px)`;
+  });
+
+  setTimeout(()=>{
+    S.assignments[room.id].push(winner);
+    const filledNow=S.assignments[room.id].length;
+
+    // Update bed slot UI
+    const sl=document.getElementById('bs'+(filledNow-1));
+    if(sl){sl.textContent=winner;sl.classList.add('filled')}
+
+    // Show winner
+    document.getElementById('winner-name').textContent=winner;
+    document.getElementById('winner-sub').textContent=`bor i ${room.name} 🎉`;
+    const wb=document.getElementById('winner-box');
+    wb.classList.remove('show');
+    void wb.offsetHeight;
+    wb.classList.add('show');
+
+    confetti(window.innerWidth/2, window.innerHeight*.42);
+
+    S.spinning=false;
+    const newRemaining=getRemaining();
+
+    if(filledNow<room.cap){
+      // More beds in this room
+      document.getElementById('slot-sub').textContent=`Trekker plass ${filledNow+1} av ${room.cap}`;
+      setTimeout(()=>{
+        wb.classList.remove('show');
+        fillDrumIdle(newRemaining);
+        document.getElementById('btn-spin').disabled=false;
+      },1700);
+    } else {
+      document.getElementById('btn-spin').style.display='none';
+      if(S.roomIdx<S.rooms.length-1){
+        document.getElementById('btn-next-room').style.display='';
+      } else {
+        document.getElementById('btn-results').style.display='';
+      }
+    }
+  },3200);
+}
+
+function nextRoom(){
+  S.roomIdx++;
+  renderDrawRoom();
+}
+
+// ─ Step 4: Results ────────────────────────────────────────────────────────────
+function showResults(){
+  const list=document.getElementById('results-list');
+  list.innerHTML='';
+  S.rooms.forEach(room=>{
+    const occ=S.assignments[room.id]||[];
+    const card=document.createElement('div');
+    card.className='result-card';
+    card.innerHTML=`<div class="res-head">
+      <span class="res-emoji">${room.emoji}</span>
+      <div>
+        <div class="res-name">${esc(room.name)}</div>
+        <div class="res-cap">${room.cap} sengeplass${room.cap>1?'er':''}</div>
+      </div></div>
+      <div class="chips">${occ.map(n=>`
+        <div class="chip">
+          <div class="chip-av">${n.charAt(0).toUpperCase()}</div>
+          ${esc(n)}
+        </div>`).join('')}
+      </div>`;
+    list.appendChild(card);
+  });
+  showStep('step-result');
+}
+
+function startOver(){
+  S.names=['','','','',''];
+  S.assignments={};
+  S.shuffled=[];
+  S.roomIdx=0;
+  renderNames();
+  showStep('step-names');
+}
+
+// ─ Boot ───────────────────────────────────────────────────────────────────────
+renderNames();
+renderRooms();
+</script>
